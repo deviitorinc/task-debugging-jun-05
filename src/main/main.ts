@@ -59,7 +59,7 @@ const createWindow = async () => {
 
   mainWindow = new BrowserWindow(windowOptions);
 
-  mainWindow.isPrimary = true;
+  (mainWindow as any).isPrimary = true;
 
   // 👉 save window state
   const defaultWindowState: WindowState = {

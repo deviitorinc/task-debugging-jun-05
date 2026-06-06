@@ -44,8 +44,8 @@ const toggleKnobVariants = cva(
 );
 
 interface ToggleSwitchProps {
-  variant?: string;
-  size?: string;
+  variant?: "default" | "secondary" | "destructive" | "outline" | "transparent" | "ghost" | null;
+  size?: "default" | "sm" | "lg" | null;
   className?: string;
   leftLabel?: string;
   rightLabel?: string;

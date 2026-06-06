@@ -5,7 +5,7 @@ export const registerLogoutHandler = () => {
     BrowserWindow.getAllWindows().forEach(window => {
       if (window.webContents) {
         window.webContents.send('logout-event');
-        if (!window.isPrimary) {
+        if (!(window as any).isPrimary) {
           window.close();
         }
       }

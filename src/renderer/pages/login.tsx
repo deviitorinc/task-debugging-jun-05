@@ -66,7 +66,7 @@ export default function LoginPage() {
     })
 
     if (authToken) {
-      login(authToken, values.country, values.language)
+      login(authToken.token, authToken.userId, authToken.accountId, values.country, values.language)
       navigate('/dashboard')
     } else {
       toast.error("Invalid credentials.")

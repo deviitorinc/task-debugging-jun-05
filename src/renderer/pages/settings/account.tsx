@@ -10,7 +10,7 @@ import { useClearSession } from "@/hooks/session"
 export default function SettingsAccountPage() {
   const { clearSession } = useClearSession()
   const { t } = useTranslation()
-  const [connection, setConnection] = useState({})
+  const [connection, setConnection] = useState<any>({})
   const token = useAuthStore((state) => state.token)
   const country = useAuthStore((state) => state.country)
   const accountId = useAuthStore((state) => state.accountId)

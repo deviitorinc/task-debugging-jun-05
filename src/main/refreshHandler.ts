@@ -11,7 +11,7 @@ export const registerRefreshHandler = () => {
 
   ipcMain.on('refresh-primary', () => {
     BrowserWindow.getAllWindows().forEach(window => {
-      if (window.isPrimary && window.webContents) {
+      if ((window as any).isPrimary && window.webContents) {
         window.webContents.reload();
       }
     });

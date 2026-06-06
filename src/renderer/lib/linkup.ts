@@ -1,4 +1,5 @@
 import axios from "axios"
+import CryptoJS from "crypto-js"
 
 const BASE_URL = 'https://api-COUNTRY_CODE.libreview.io/llu'
 
@@ -15,9 +16,31 @@ type LoginAttemptRequest = {
 type GetGeneralRequest = {
   token: string
   country: string
+  accountId: string
 }
 
-export async function getAuthToken(request: LoginAttemptRequest): Promise<string|null> {
+export type LoginResponse = {
+  token: string
+  userId: string
+  accountId: string
+}
+
+function getAccountIdHash(userId: string): string {
+  return CryptoJS.SHA256(userId).toString(CryptoJS.enc.Hex)
+}
+
+const buildAuthHeaders = (token: string, accountId: string) => {
+  return {
+    "product": "llu.android",
+    "version": "4.16",
+    "Pragma": "no-cache",
+    "Cache-Control": "no-cache",
+    "Authorization": `Bearer ${token}`,
+    "Account-Id": accountId,
+  }
+}
+
+export async function getAuthToken(request: LoginAttemptRequest): Promise<LoginResponse|null> {
   try {
     const response = await axios({
       method: 'post',
@@ -29,15 +52,18 @@ export async function getAuthToken(request: LoginAttemptRequest): Promise<string
       },
       headers: {
         "product": "llu.android",
-        "version": "4.7",
+        "version": "4.16",
         "Pragma": "no-cache",
         "Cache-Control": "no-cache",
-        "Accept-Encoding": "gzip",
-        "Connection": "keep-alive",
       }
     })
 
-    return response.data?.data?.authTicket?.token
+    const token = response.data?.data?.authTicket?.token
+    const userId = response.data?.data?.user?.id
+    if (token && userId) {
+      const accountId = getAccountIdHash(userId)
+      return { token, userId, accountId }
+    }
   } catch (error) {
     console.log("Unable to get the token: ", error)
   }
@@ -45,18 +71,10 @@ export async function getAuthToken(request: LoginAttemptRequest): Promise<string
   return null
 }
 
-export async function getCGMData(request: GetGeneralRequest): Promise<string|null> {
+export async function getCGMData(request: GetGeneralRequest): Promise<any|null> {
   try {
     const baseURL = getBaseUrl(request.country)
-    const headers = {
-      "product": "llu.android",
-      "version": "4.7",
-      "Pragma": "no-cache",
-      "Cache-Control": "no-cache",
-      "Accept-Encoding": "gzip",
-      "Connection": "keep-alive",
-      "Authorization": `Bearer ${request.token}`,
-    }
+    const headers = buildAuthHeaders(request.token, request.accountId)
 
     const connResponse = await axios({
       method: 'get',
@@ -83,24 +101,16 @@ export async function getCGMData(request: GetGeneralRequest): Promise<string|nul
 
     return graphResponse?.data?.data?.connection
   } catch (error) {
-    console.log("Unable to get the token: ", error)
+    console.log("Unable to get the CGM data: ", error)
   }
 
   return null
 }
 
-export async function getConnection(request: GetGeneralRequest): Promise<string|null> {
+export async function getConnection(request: GetGeneralRequest): Promise<any|null> {
   try {
     const baseURL = getBaseUrl(request.country)
-    const headers = {
-      "product": "llu.android",
-      "version": "4.7",
-      "Pragma": "no-cache",
-      "Cache-Control": "no-cache",
-      "Accept-Encoding": "gzip",
-      "Connection": "keep-alive",
-      "Authorization": `Bearer ${request.token}`,
-    }
+    const headers = buildAuthHeaders(request.token, request.accountId)
 
     const response = await axios({
       method: 'get',
@@ -111,7 +121,7 @@ export async function getConnection(request: GetGeneralRequest): Promise<string|
 
     return response?.data?.data[0]
   } catch (error) {
-    console.log("Unable to get the token: ", error)
+    console.log("Unable to get the connection: ", error)
   }
 
   return null
